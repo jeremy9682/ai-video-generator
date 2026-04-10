@@ -41,12 +41,18 @@ app.post('/generate-video', async (req, res) => {
 
         // 查询任务状态
         console.log(`任务已提交，任务ID: ${generationId}`);
+        const MAX_WAIT_TIME = 300000; // 5 minutes in milliseconds
+        const startTime = Date.now();
         let jobStatus;
         do {
             jobStatus = await getJobInfo(generationId, accessToken);
             console.log(`任务ID: ${generationId}, 当前状态: ${jobStatus.status}`);
 
             if (jobStatus.status === 'pending' || jobStatus.status === 'processing') {
+                // Check timeout before waiting
+                if (Date.now() - startTime > MAX_WAIT_TIME) {
+                    return res.status(408).json({ error: '任务超时，请求耗时超过5分钟' });
+                }
                 await new Promise((resolve) => setTimeout(resolve, 10000)); // 等待 10 秒重试
             } else if (jobStatus.status === 'succeed') {
                 console.log('视频生成成功！');

@@ -5,9 +5,14 @@ const TASK_FILE_PATH = path.join(__dirname, '..', 'api-data', 'tasks.json');
 function loadTasks() {
     if (fs.existsSync(TASK_FILE_PATH)) {
         const data = fs.readFileSync(TASK_FILE_PATH, 'utf-8');
-        return JSON.parse(data);
+        try {
+            return JSON.parse(data);
+        } catch (error) {
+            console.warn('Failed to parse tasks.json:', error.message);
+            return {};
+        }
     }
-    return {}; 
+    return {};
 }
 
 function saveTasks(tasks) {
@@ -48,4 +53,5 @@ module.exports = {
     updateTaskStatus,
     removeTask,
     getPendingTasks,
+    loadTasks,
 };

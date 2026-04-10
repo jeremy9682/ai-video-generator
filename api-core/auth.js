@@ -6,6 +6,11 @@ require('dotenv').config();
 const CLIENT_ID = process.env.CLIENT_ID;
 const CLIENT_SECRET = process.env.CLIENT_SECRET;
 
+// Validate required environment variables
+if (!CLIENT_ID || !CLIENT_SECRET) {
+    throw new Error('Missing required environment variables: CLIENT_ID and CLIENT_SECRET');
+}
+
 const AUTH_URL = 'https://auth.haiper.ai/oauth/token';  // getAccessToken认证请求地址
 const AUDIENCE = 'https://api1.haiper.ai/v1';  
 const GRANT_TYPE = 'client_credentials';  
@@ -19,10 +24,14 @@ let tokenExpiryTime = 0;
 function loadTokenFromFile() {
     if (fs.existsSync(TOKEN_FILE_PATH)) {
         const data = fs.readFileSync(TOKEN_FILE_PATH, 'utf-8');
-        const tokenData = JSON.parse(data);
-        if (tokenData.expires_at > Date.now() / 1000) {
-            accessTokenCache = tokenData.access_token;
-            tokenExpiryTime = tokenData.expires_at;
+        try {
+            const tokenData = JSON.parse(data);
+            if (tokenData.expires_at > Date.now() / 1000) {
+                accessTokenCache = tokenData.access_token;
+                tokenExpiryTime = tokenData.expires_at;
+            }
+        } catch (error) {
+            console.warn('Failed to parse token.json:', error.message);
         }
     }
 }
